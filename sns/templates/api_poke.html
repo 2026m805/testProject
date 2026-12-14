@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="card p-4 text-center">
+    <h5 class="fw-bold mb-3">PokeAPI（ポケモン検索）</h5>
+    <form method="GET" class="d-flex mb-3">
+      <input type="text" name="name" class="form-control me-2" value="{{ name }}" placeholder="英語名 (例: pikachu, eevee)">
+      <button type="submit" class="btn btn-primary text-nowrap">検索</button>
+    </form>
+    {% if pokemon %}
+      <img src="{{ pokemon.image }}" class="mx-auto" style="width: 150px;">
+      <h4 class="text-capitalize fw-bold">{{ pokemon.name }}</h4>
+      <p class="text-muted mb-0">高さ: {{ pokemon.height }} / 重さ: {{ pokemon.weight }}</p>
+    {% endif %}
+  </div>
+{% endblock %}

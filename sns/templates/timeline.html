@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  {% csrf_token %}
+
+  <!-- 1. 如果有搜索关键词，显示搜索结果标题和返回全部按钮 -->
+  {% if query %}
+    <div class="d-flex justify-content-between align-items-center mb-3 px-1">
+      <h5 class="mb-0 fw-bold">「{{ query }}」の検索結果</h5>
+      <a href="{% url 'timeline' %}" class="btn btn-outline-secondary btn-sm">すべて表示</a>
+    </div>
+  {% endif %}
+
+  <!-- 帖子列表循环（保持你原有的卡片代码不变） -->
+  {% for post in posts %}
+    <div class="card mb-3">
+      <div class="card-header bg-white border-0 pt-3 pb-1 d-flex justify-content-between align-items-center">
+        <strong class="text-dark">@{{ post.author.username }}</strong>
+        <span class="post-time">{{ post.created_at }}</span>
+      </div>
+      <div class="card-body py-2">
+        <p class="card-text mb-0">{{ post.content|linebreaksbr }}</p>
+      </div>
+      <div class="card-footer bg-white border-0 pt-1 pb-3 d-flex justify-content-between align-items-center">
+        <div>
+          <button class="btn btn-outline-danger btn-sm like-btn px-3" data-pk="{{ post.pk }}">
+            {% if user in post.likes.all %}♥ いいね解除{% else %}♡ いいね{% endif %}
+          </button>
+          <span id="like-count-{{ post.pk }}" class="ms-2 small fw-bold text-danger">{{ post.total_likes }}</span>
+        </div>
+        <a href="{% url 'post_detail' post.pk %}" class="btn btn-primary btn-sm px-3">続きを読む</a>
+      </div>
+    </div>
+  {% endfor %}
+
+  <!-- 2. 如果搜索结果为空（0件），显示提示卡片 -->
+  {% if not posts %}
+    <div class="card text-center py-4">
+      <div class="card-body">
+        <p class="text-muted mb-0">該当する投稿はありませんでした。</p>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- 底部原本的点赞 JavaScript 保持不变 -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+      const likeBtns = document.querySelectorAll('.like-btn');
+      likeBtns.forEach(btn => {
+          btn.addEventListener('click', function () {
+              const postId = this.dataset.pk;
+              const url = `/post/${postId}/like/`;
+
+              const csrfTokenElement = document.querySelector('[name=csrfmiddlewaretoken]');
+              const csrfToken = csrfTokenElement ? csrfTokenElement.value : '{{ csrf_token }}';
+
+              fetch(url, {
+                  method: 'POST',
+                  headers: {
+                      'Content-Type': 'application/json',
+                      'X-CSRFToken': csrfToken
+                  },
+              })
+              .then(response => {
+                  if (!response.ok) throw new Error('Network error: ' + response.status);
+                  return response.json();
+              })
+              .then(data => {
+                  const countSpan = document.getElementById(`like-count-${postId}`);
+                  if (countSpan) {
+                      countSpan.textContent = data.count;
+                  }
+
+                  if (data.liked) {
+                      this.textContent = '♥ いいね解除';
+                  } else {
+                      this.textContent = '♡ いいね';
+                  }
+              })
+              .catch(error => {
+                  console.error('Error:', error);
+                  alert('いいねの処理に失敗しました。ログイン状態を確認してください。');
+              });
+          });
+      });
+  });
+  </script>
+{% endblock content %}

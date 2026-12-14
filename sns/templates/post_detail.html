@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <!-- 帖子详情卡片 -->
+  <div class="card mb-4">
+    <div class="card-header bg-white border-0 pt-3 pb-1 d-flex justify-content-between align-items-center">
+      <strong>@{{ post.author }}</strong>
+      {% if post.created_at %}
+        <span class="post-time">{{ post.created_at }}</span>
+      {% endif %}
+    </div>
+    <div class="card-body py-2">
+      {% if post.title %}
+        <h5 class="card-title">{{ post.title }}</h5>
+      {% endif %}
+      <p class="card-text">{{ post.content|linebreaksbr }}</p>
+    </div>
+    <div class="card-footer bg-white border-0 pt-1 pb-3 d-flex justify-content-between align-items-center">
+      <div>
+        <button class="btn btn-outline-danger btn-sm like-btn px-3" data-pk="{{ post.pk }}">
+          {% if user in post.likes.all %}♥ いいね解除{% else %}♡ いいね{% endif %}
+        </button>
+        <span id="like-count-{{ post.pk }}" class="ms-2 small fw-bold text-danger">{{ post.total_likes }}</span>
+      </div>
+
+      {% if user == post.author %}
+        <div>
+          <a href="{% url 'post_edit' post.pk %}" class="btn btn-outline-secondary btn-sm px-3">編集</a>
+          <a href="{% url 'post_delete' post.pk %}" class="btn btn-outline-danger btn-sm px-3">削除</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 评论发布表单 -->
+  <div class="card mb-4">
+    <div class="card-header bg-white fw-bold">コメントする</div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary btn-sm px-4">コメントする</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 评论列表 -->
+  <div class="card mb-4">
+    <div class="card-header bg-white fw-bold">コメント一覧</div>
+    <div class="card-body">
+      {% for comment in post.comments.all %}
+        <div class="border-bottom pb-2 mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <strong class="small">@{{ comment.author.username }}</strong>
+            <span class="post-time">{{ comment.created_at }}</span>
+          </div>
+          <p class="mb-0 mt-1">{{ comment.text }}</p>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">コメントはまだありません。</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <a href="{% url 'timeline' %}" class="btn btn-outline-secondary btn-sm px-4 mb-4">← 一覧に戻る</a>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+      const likeBtns = document.querySelectorAll('.like-btn');
+      likeBtns.forEach(btn => {
+          btn.addEventListener('click', function () {
+              const postId = this.dataset.pk;
+              const url = `/post/${postId}/like/`;
+
+              fetch(url, {
+                  method: 'POST',
+                  headers: {
+                      'Content-Type': 'application/json',
+                      'X-CSRFToken': '{{ csrf_token }}'
+                  },
+              })
+              .then(response => {
+                  if (!response.ok) throw new Error('Network error');
+                  return response.json();
+              })
+              .then(data => {
+                  const countSpan = document.getElementById(`like-count-${postId}`);
+                  countSpan.textContent = data.count;
+
+                  if (data.liked) {
+                      this.textContent = '♥ いいね解除';
+                  } else {
+                      this.textContent = '♡ いいね';
+                  }
+              })
+              .catch(error => {
+                  console.error('Error:', error);
+                  alert('いいねの処理に失敗しました。ログイン状態を確認してください。');
+              });
+          });
+      });
+  });
+  </script>
+{% endblock content %}

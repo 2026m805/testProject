@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="card text-center p-4">
+    <h5 class="fw-bold mb-3">Dog API（ランダム犬画像）</h5>
+    <img src="{{ image_url }}" class="img-fluid rounded mx-auto mb-3" style="max-height: 300px;">
+    <a href="{% url 'dog_api' %}" class="btn btn-primary">別の犬を表示</a>
+  </div>
+{% endblock %}

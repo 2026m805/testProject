@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-header bg-white fw-bold">
+      ログイン
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="d-grid mt-3">
+          <button type="submit" class="btn btn-primary">ログイン</button>
+        </div>
+      </form>
+    </div>
+    <div class="card-footer bg-white border-0 text-center pb-3">
+      <small class="text-muted">アカウントをお持ちでない方は <a href="{% url 'signup' %}">ユーザー登録</a></small>
+    </div>
+  </div>
+{% endblock content %}

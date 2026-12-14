@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-header bg-white fw-bold text-danger">削除確認</div>
+    <div class="card-body">
+      <p class="mb-3">「{{ post.content }}」を本当に削除しますか？</p>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger px-4">はい、削除します</button>
+        <a href="{% url 'post_detail' post.pk %}" class="btn btn-outline-secondary px-3 ms-1">キャンセル</a>
+      </form>
+    </div>
+  </div>
+{% endblock content %}

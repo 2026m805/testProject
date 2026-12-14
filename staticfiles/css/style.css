@@ -1,0 +1,26 @@
+/* 动态小像素（跳动像素方块/爱心） */
+.pixel-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background-color: #ffd43b; /* 亮黄色像素块 */
+    box-shadow: 
+        10px 0 0 #ff6b6b,   /* 右边紧挨一个珊瑚红像素块 */
+        0 10px 0 #51cf66;   /* 下边紧挨一个薄荷绿像素块 */
+    margin-right: 16px;
+    vertical-align: middle;
+    animation: pixel-bounce 0.8s steps(2, end) infinite;
+}
+
+/* 复古像素风帧动画（steps实现一卡一卡的像素跳动感） */
+@keyframes pixel-bounce {
+    0% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}

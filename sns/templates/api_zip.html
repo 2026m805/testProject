@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="card p-4">
+    <h5 class="fw-bold mb-3">Zipcloud API（郵便番号検索）</h5>
+    <form method="GET" class="d-flex mb-3">
+      <input type="text" name="zipcode" class="form-control me-2" value="{{ zipcode }}" placeholder="郵便番号 (例: 9201180)">
+      <button type="submit" class="btn btn-primary text-nowrap">検索</button>
+    </form>
+    {% for item in results %}
+      <p class="mb-0 fw-bold">住所：{{ item.address1 }} {{ item.address2 }} {{ item.address3 }}</p>
+    {% endfor %}
+  </div>
+{% endblock %}
